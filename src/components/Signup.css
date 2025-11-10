@@ -1,9 +1,12 @@
+
 .signup-background {
   min-height: 100vh;
   background: #fff;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: center;        /* vertical centering */
+  justify-content: flex-start; /* left alignment */
+  box-sizing: border-box;
+  padding-left: 20vw;           /* add some space from the very edge, adjust as needed */
 }
 
 .signup-card {
@@ -15,6 +18,7 @@
   max-width: 98vw;
   background: #fff;
 }
+
 .signup-left, .signup-right {
   padding: 56px 44px 56px 44px; /* Increased padding */
 }
@@ -34,11 +38,15 @@
   margin-bottom: 26px;
 }
 .niti-logo {
-  height: 40px;
+  height: 60px; /* increased from 40px */
+  width: auto;  /* keep aspect ratio */
 }
+
 .ndap-logo {
-  height: 34px;
+  height: 50px; /* increased from 34px */
+  width: auto;
 }
+
 .signup-left h1 {
   font-size: 2rem;
   margin-bottom: 1.1rem;
@@ -62,14 +70,18 @@
   flex-direction: column;
   align-items: stretch;
 }
+
+
 .signup-right h2 {
   margin-bottom: 18px;
   font-size: 1.3rem;
   font-weight: 600;
   color: #fff;
 }
-.signup-right input {
-  background: #443178;
+.signup-right input[type="text"],
+.signup-right input[type="email"],
+.signup-right input[type="password"] {
+  background: #fff;   
   border: none;
   outline: none;
   color: #fff;
@@ -78,7 +90,10 @@
   margin-bottom: 13px;
   border-radius: 7px;
   width: 100%;
+  box-sizing: border-box;
 }
+
+
 
 .radio-label {
   font-size: 1em;
@@ -92,10 +107,43 @@
 }
 .radio-options label {
   display: flex;
-  align-items: center;
+  align-items: center;  /* Vertically center the circle and text */
   font-size: 0.98em;
-  gap: 6px;
+  gap: 6px;             /* Space between circle and text */
   color: #e6e2f9;
+  cursor: pointer;      /* Adds pointer cursor for better UX */
+}
+
+.radio-options input[type="radio"] {
+  margin: 0;            /* Remove default margin for precise positioning */
+  /* Optional: set size */
+  width: 16px;
+  height: 16px;
+  
+}
+
+.radio-options input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background-color: transparent;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.radio-options input[type="radio"]:checked {
+  background-color: #fff;
+  box-shadow: 0 0 0 2px #2d1769 inset;
+}
+
+.radio-options input[type="radio"]:hover {
+  transform: scale(1.1);
+  border-color: #e6d4ff;
 }
 
 .primary-btn {
@@ -170,5 +218,24 @@
     border-radius: 0;
     padding: 32px 6vw;
   }
+}
+html, body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: #ffffff !important;  /* pure white background */
+  overflow-x: hidden;
+}
+
+.signup-background {
+  min-height: 100vh;
+  width: 100vw;               /* make sure it covers full width */
+  background: #ffffff !important;  /* ensure white behind the card */
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  padding-left: 20vw;
 }
 

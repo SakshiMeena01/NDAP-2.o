@@ -1,44 +1,107 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { auth } from './firebase';
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import Signup from './components/Signup';
 import Login from './components/Login';
 import Dashboard from './components/dashboard';
 import Codespace from './components/codespace';
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import Intro from './components/Intro';
+import HomePage from './components/HomePage';
+import Chatbot from './components/Chatbot';
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 
 function App() {
-  // Is user logged in?
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  // Should we show login or signup form?
+  const [user, setUser] = useState(null);
   const [showLogin, setShowLogin] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
 
-   // Debug line: place it right after your hooks
-  console.log("isAuthenticated", isAuthenticated, "showLogin", showLogin);
+  // Monitor authentication state
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
 
+  // Logout handler
+  const handleLogout = () => {
+    signOut(auth);
+  };
 
-  // 1. Show signup or login form until authentication
-  if (!isAuthenticated) {
-    return showLogin ? (
-        <Login
-          onLogin={() => setIsAuthenticated(true)}
-          onBackToSignup={() => setShowLogin(false)}
-        />
-      ) : (
-        <Signup
-          onSignup={() => setShowLogin(true)}
-          switchToLogin={() => setShowLogin(true)}
-        />
-      
-    );
-  }
-
-  // 2. When authenticated, show main app with routes
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Dashboard onLogout={() => setIsAuthenticated(false)} />} />
-        <Route path="/codespace" element={<Codespace onLogout={() => setIsAuthenticated(false)} />} />
+        {/* HOME route */}
+        <Route
+          path="/"
+          element={
+            !user ? (
+              showIntro ? (
+                <Intro onStart={() => setShowIntro(false)} />
+              ) : showLogin ? (
+                <Login switchToSignup={() => setShowLogin(false)} />
+              ) : (
+                <Signup switchToLogin={() => setShowLogin(true)} />
+              )
+            ) : (
+              <HomePage onLogout={handleLogout} />
+            )
+          }
+        />
+
+        {/* DASHBOARD route (protected) */}
+        <Route
+          path="/dashboard"
+          element={
+            user ? (
+              <Dashboard onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        {/* CODESPACE route (protected) */}
+        <Route
+          path="/codespace"
+          element={
+            user ? (
+              <Codespace onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        {/* CHATBOT route */}
+        <Route path="/chatbot" element={<Chatbot onClose={() => {}} />} />
+
+        {/* LOGIN route */}
+        <Route
+          path="/login"
+          element={
+            !user ? (
+              <Login switchToSignup={() => setShowLogin(false)} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        {/* SIGNUP route */}
+        <Route
+          path="/signup"
+          element={
+            !user ? (
+              <Signup switchToLogin={() => setShowLogin(true)} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
       </Routes>
     </Router>
   );
 }
+
 export default App;

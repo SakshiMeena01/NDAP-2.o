@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "./dashboard.css";
-import profilePic from "../assets/profile.jpg";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "../firebase";
+import profilePic from "../assets/logo.png";
 import { Link, useLocation } from "react-router-dom";
 
-// Fake dataset data
 const datasets = [
   { title: "Budget of Department", updated: "Jun 29, 2025", columns: 6 },
   { title: "Marketing Performance", updated: "Jun 29, 2025", columns: 7 },
@@ -34,24 +35,39 @@ const datasets = [
 ];
 
 export default function Dashboard({ onLogout }) {
+  const [userName, setUserName] = useState("");
   const location = useLocation();
-  // Fallback to empty if onLogout is not passed:
   const safeLogout = onLogout || (() => {});
+
+  useEffect(() => {
+    // Get logged-in user info from Firebase
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        // Use displayName if available, otherwise fallback to email prefix
+        setUserName(user.displayName || user.email?.split("@")[0]);
+      } else {
+        setUserName("");
+      }
+    });
+    return () => unsubscribe();
+  }, []);
 
   return (
     <div className="dash-root">
+      {/* Sidebar */}
       <aside className="dash-sidebar">
         <div className="profile-box">
           <div className="profile-img-wrapper">
             <img src={profilePic} alt="Profile" className="profile-img" />
           </div>
-          <div className="profile-name">SAJAL</div>
-          <div className="profile-mail">sajaldharm7f8@gmail.com</div>
+          <div className="profile-name">
+            {userName ? userName.toUpperCase() : "USER"}
+          </div>
         </div>
 
         <nav className="sidebar-nav">
           <Link className={location.pathname === "/" ? "active" : ""} to="/">
-            <span className="icon">&#8962;</span> Dashboard
+            <span className="icon">&#8962;</span> Home
           </Link>
           <a href="#">
             <span className="icon">&#9733;</span> Bookmarks
@@ -72,13 +88,16 @@ export default function Dashboard({ onLogout }) {
             <span className="icon">&#128196;</span> Data catalogue
           </a>
         </nav>
+
         <button className="logout-btn" onClick={safeLogout}>
           <span className="icon">&#8592;</span> LOG OUT
         </button>
       </aside>
+
+      {/* Main Content */}
       <main className="dash-main">
         <header className="dash-header">
-          <h1>WELCOME SAJAL !</h1>
+          <h1>WELCOME {userName ? userName.toUpperCase() : "USER"}!</h1>
           <div className="search-notify-row">
             <div className="search-box">
               <input type="text" placeholder="Search" />
@@ -88,6 +107,7 @@ export default function Dashboard({ onLogout }) {
           </div>
         </header>
 
+        {/* Summary Cards */}
         <div className="cards-row">
           <div className="info-card">
             <div className="big">134</div>Datasets
@@ -97,7 +117,7 @@ export default function Dashboard({ onLogout }) {
           <div className="info-card">
             <div className="big">95</div>Datasets
             <br />
-            download
+            downloaded
           </div>
           <div className="info-card">
             <div className="big">134</div>Datasets
@@ -113,8 +133,11 @@ export default function Dashboard({ onLogout }) {
             <div className="big">13</div>Notebooks
           </div>
         </div>
+
+        {/* Overview Section */}
         <div className="overview-title">OVERVIEW</div>
         <section className="overview-grid">
+          {/* Notebook Progress */}
           <div className="overview-card progress-card">
             <div className="ov-title">Notebook progress</div>
             <div className="circle-progress">
@@ -127,7 +150,6 @@ export default function Dashboard({ onLogout }) {
                   stroke="#e2d1f8"
                   strokeWidth="19"
                 />
-                {/* Completed (55.4%) */}
                 <circle
                   cx="60"
                   cy="60"
@@ -145,7 +167,6 @@ export default function Dashboard({ onLogout }) {
                     transformOrigin: "50% 50%",
                   }}
                 />
-                {/* In progress (31.1%) */}
                 <circle
                   cx="60"
                   cy="60"
@@ -163,7 +184,6 @@ export default function Dashboard({ onLogout }) {
                     transformOrigin: "50% 50%",
                   }}
                 />
-                {/* Shared (13.5%) */}
                 <circle
                   cx="60"
                   cy="60"
@@ -197,6 +217,8 @@ export default function Dashboard({ onLogout }) {
               </div>
             </div>
           </div>
+
+          {/* Badges */}
           <div className="overview-card badge-card">
             <div className="ov-title">Badges</div>
             <div className="badges-list">
@@ -208,8 +230,10 @@ export default function Dashboard({ onLogout }) {
               <span className="badge b6" />
             </div>
           </div>
+
+          {/* Top Datasets */}
           <div className="overview-card data-card">
-            <div className="ov-title">Top 10 Data sets visited</div>
+            <div className="ov-title">Top 10 Datasets Visited</div>
             <ol className="dataset-list">
               {datasets.map((item, i) => (
                 <li key={i}>
@@ -228,8 +252,10 @@ export default function Dashboard({ onLogout }) {
               <a href="#">see 65 more datasets &gt;</a>
             </div>
           </div>
+
+          {/* Chart */}
           <div className="overview-card chart-card">
-            <div className="ov-title">Monthly datasets view/downloads</div>
+            <div className="ov-title">Monthly Datasets View/Downloads</div>
             <div className="chart-info">
               <div>
                 Data Range
@@ -239,7 +265,7 @@ export default function Dashboard({ onLogout }) {
               <div className="chart-legend">
                 <span className="cv-dot" />
                 &nbsp;Datasets viewed <span className="cd-dot" />
-                &nbsp;Datasets download
+                &nbsp;Datasets downloaded
               </div>
             </div>
             <svg
